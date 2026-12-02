@@ -1,147 +1,162 @@
-return {
+-- Completion
+---@module 'blink.cmp'
+---@type blink.cmp.Config
+require("blink.cmp").setup({
+	snippets = {
+		preset = "default",
+	},
+	completion = {
+		accept = {
+			-- experimental auto-brackets support
+			auto_brackets = {
+				enabled = true,
+			},
+		},
+		menu = {
+			border = "none",
+			draw = {
+				treesitter = { "lsp" },
+			},
+		},
+		documentation = {
+			auto_show = true,
+			auto_show_delay_ms = 200,
+		},
+		ghost_text = {
+			-- TODO: Specify AI completion
+			enabled = vim.g.ai_cmp,
+		},
+	},
 
-  { "folke/start-nvim", enabled = false },
-  { "folke/dashboard-nvim", enabled = false },
-  {
-    "nvim-treesitter/nvim-treesitter",
-    opts = {
-      ensure_installed = {
-        "bash",
-        "html",
-        "javascript",
-        "json",
-        "lua",
-        "markdown",
-        "markdown_inline",
-        "python",
-        "query",
-        "regex",
-        "svelte",
-        "tsx",
-        "typescript",
-        "vim",
-        "yaml",
-        "java",
-      },
-    },
-  },
+	-- sources = {
+	--   -- adding any nvim-cmp sources here will enable them
+	--   -- with blink.compat
+	--   compat = {},
+	--   default = { "lsp", "path", "snippets", "buffer" },
+	-- },
 
-  {
-    "mason-org/mason.nvim",
-    opts = {
-      ensure_installed = {
-        "shellcheck",
-        "flake8",
-      },
-    },
-  },
+	cmdline = {
+		enabled = true,
+		keymap = {
+			preset = "cmdline",
+			["<Right>"] = false,
+			["<Left>"] = false,
+		},
+		completion = {
+			list = { selection = { preselect = false } },
+			menu = {
+				auto_show = function(ctx)
+					return vim.fn.getcmdtype() == ":"
+				end,
+			},
+			ghost_text = { enabled = true },
+		},
+	},
 
-  {
-    "akinsho/bufferline.nvim",
-    event = "VeryLazy",
-    keys = {
-      -- Keep H/L for start/end of line (see config/keymaps.lua)
-      { "<S-h>", false },
-      { "<S-l>", false },
-      -- <Tab> is the same key as <C-i> in the terminal, so it is used for
-      -- "Goto Implementation" (see config/keymaps.lua). Use ]b / [b instead.
-      { "<Tab>", false },
-      { "<S-Tab>", "<cmd>BufferLineCyclePrev<cr>", desc = "Previous buffer" },
-    },
-    opts = function()
-      local c = require("solarized-osaka.colors").setup()
-      return {
-        options = {
-          mode = "buffers",
-          -- minimal: no separators, only an underline for the active buffer
-          separator_style = { "", "" },
-          indicator = { style = "underline" },
-          show_buffer_icons = true,
-          show_buffer_close_icons = false,
-          show_close_icon = false,
-          truncate_names = true,
-          max_name_length = 24,
-          color_icons = true,
-          offsets = {
-            { filetype = "neo-tree", text = "󰉋", text_align = "center", separator = "" },
-          },
-        },
-        -- transparent background; only the text color changes between tabs
-        highlights = {
-          fill = { bg = "NONE" },
-          background = { fg = c.base1, bg = "NONE" },
-          buffer_selected = {
-            fg = c.base3,
-            bg = "NONE",
-            bold = true,
-            underline = true,
-            sp = c.blue500,
-          },
-          buffer_visible = { fg = c.base1, bg = "NONE" },
-          separator = { fg = "NONE", bg = "NONE" },
-          separator_selected = { fg = "NONE", bg = "NONE" },
-          separator_visible = { fg = "NONE", bg = "NONE" },
-          indicator_selected = { fg = c.blue500, sp = c.blue500, bg = "NONE" },
-          modified = { fg = c.yellow500, bg = "NONE" },
-          modified_selected = { fg = c.yellow500, bg = "NONE" },
-          modified_visible = { fg = c.yellow500, bg = "NONE" },
-          duplicate = { fg = c.base01, bg = "NONE", italic = true },
-          duplicate_selected = { fg = c.base2, bg = "NONE", italic = true },
-          duplicate_visible = { fg = c.base01, bg = "NONE", italic = true },
-          close_button = { fg = c.base01, bg = "NONE" },
-          close_button_selected = { fg = c.base3, bg = "NONE" },
-          close_button_visible = { fg = c.base01, bg = "NONE" },
-          offset_separator = { fg = c.base01, bg = "NONE" },
-        },
-      }
-    end,
-  },
+	keymap = {
+		preset = "enter",
+		["c-y"] = { "select_and_accept" },
+	},
 
-  {
-    "b0o/incline.nvim",
-    dependencies = { "craftzdog/solarized-osaka.nvim" },
-    event = "BufReadPre",
-    priority = 1200,
-    config = function()
-      local colors = require("solarized-osaka.colors").setup()
-      require("incline").setup({
-        highlight = {
-          groups = {
-            InclineNormal = { guibg = colors.magenta500, guifg = colors.base04 },
-            InclineNormalNC = { guifg = colors.violet500, guibg = colors.base03 },
-          },
-        },
-        window = { margin = { vertical = 0, horizontal = 1 } },
-        hide = {
-          cursorline = true,
-        },
-        render = function(props)
-          local filename = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(props.buf), ":t")
-          if vim.bo[props.buf].modified then
-            filename = "[+] " .. filename
-          end
+	appearance = {
+		kind_icons = Alirg.icons.kinds,
+	},
+})
 
-          local icon, color = require("nvim-web-devicons").get_icon_color(filename)
-          return { { icon, guifg = color }, { " " }, { filename } }
-        end,
-      })
-    end,
-  },
+require("mini.pairs").setup({
+	modes = { insert = true, command = true, terminal = false },
+})
 
-  {
-    "adibhanna/laravel.nvim",
-    dependencies = {
-      "MunifTanjim/nui.nvim",
-      "nvim-lua/plenary.nvim",
-    },
-    keys = {
-      { "<leader>la", ":Artisan<cr>", desc = "Laravel Artisan" },
-      { "<leader>lc", ":Composer<cr>", desc = "Composer" },
-      { "<leader>lr", ":LaravelRoute<cr>", desc = "Laravel Routes" },
-      { "<leader>lm", ":LaravelMake<cr>", desc = "Laravel Make" },
-    },
-    config = function()
-      require("laravel").setup()
-    end,
-  },
-}
+require("mini.diff").setup({
+	view = {
+		-- show whole reference part above whole buffer part, as in `git diff`
+		overlay_style = "hunk",
+	},
+	mappings = {
+		-- same keymaps as codediff.nvim
+		goto_next = "]c",
+		goto_prev = "[c",
+	},
+})
+-- Comments
+require("todo-comments").setup()
+
+-- Git integration
+require("gitsigns").setup()
+require("gitlinker").setup()
+
+-- Formatting
+-- biome first (only when the project has a biome config), then oxfmt/prettier.
+-- Markdown/YAML/HTML are not supported by biome, so they skip straight to oxfmt/prettier.
+local biomeFormatter = { "biome-check", "oxfmt", "prettierd", "prettier", stop_after_first = true }
+local webFormatter = { "oxfmt", "prettierd", "prettier", stop_after_first = true }
+require("conform").setup({
+	default_format_opts = {
+		timeout_ms = 3000,
+		async = false,
+		quiet = false,
+		lsp_format = "fallback",
+	},
+	formatters_by_ft = {
+		javascript = biomeFormatter,
+		typescript = biomeFormatter,
+		javascriptreact = biomeFormatter,
+		typescriptreact = biomeFormatter,
+		json = biomeFormatter,
+		jsonc = biomeFormatter,
+		css = biomeFormatter,
+		scss = biomeFormatter,
+		astro = biomeFormatter,
+		svelte = biomeFormatter,
+		graphql = biomeFormatter,
+		html = webFormatter,
+		less = webFormatter,
+		markdown = webFormatter,
+		yaml = webFormatter,
+		["markdown.mdx"] = webFormatter,
+		python = { "black" },
+		lua = { "stylua" },
+		sh = { "shfmt" },
+		fish = { "fish_indent" },
+	},
+	formatters = {
+		-- Treat biome as available only when the project has a biome config
+		-- (biome.json / biome.jsonc / .biome.json / .biome.jsonc).
+		["biome-check"] = {
+			require_cwd = true,
+		},
+		oxfmt = {
+			-- Treat oxfmt as available only when the project has an oxfmt config
+			-- (.oxfmtrc.json / .oxfmtrc.jsonc). Without it, oxfmt is skipped and the
+			-- formatter list falls back to prettier.
+			require_cwd = true,
+		},
+	},
+	format_on_save = function(bufnr)
+		if vim.b[bufnr].disable_autoformat then
+			return
+		end
+		-- Java is formatted on demand only (<C-A-l>).
+		if vim.bo[bufnr].filetype == "java" then
+			return
+		end
+		return {
+			timeout_ms = 500,
+			lsp_fallback = true,
+		}
+	end,
+})
+
+-- Colors
+vim.lsp.document_color.enable(false)
+require("nvim-highlight-colors").setup({
+	render = "background",
+	enable_hex = true,
+	enable_short_hex = true,
+	enable_rgb = true,
+	enable_hsl = true,
+	enable_hsl_without_function = true,
+	enable_ansi = true,
+	enable_var_usage = true,
+	enable_tailwind = false,
+})

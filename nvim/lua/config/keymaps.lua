@@ -1,146 +1,89 @@
-local map = vim.keymap.set
-
+local keymap = vim.keymap
 local opts = { noremap = true, silent = true }
 
 -- Better horizontal movement
-map({ "n", "v", "o" }, "H", "^", opts)
-map({ "n", "v", "o" }, "L", "$", opts)
+keymap.set({ "n", "v", "o" }, "H", "^", opts)
+keymap.set({ "n", "v", "o" }, "L", "$", opts)
 
--- Delete without yanking
-map("n", "x", '"_x', opts)
-map("n", "dw", 'vb"_d', opts)
+-- Do things without updating the registers
+keymap.set("n", "x", '"_x')
+keymap.set("n", "<Leader>p", '"0p')
+keymap.set("n", "<Leader>P", '"0P')
+keymap.set("v", "<Leader>p", '"0p')
+keymap.set("n", "<Leader>c", '"_c')
+keymap.set("n", "<Leader>C", '"_C')
+keymap.set("v", "<Leader>c", '"_c')
+keymap.set("v", "<Leader>C", '"_C')
+keymap.set("n", "<Leader>d", '"_d')
+keymap.set("n", "<Leader>D", '"_D')
+keymap.set("v", "<Leader>d", '"_d')
+keymap.set("v", "<Leader>D", '"_D')
 
-map("n", "<Space>", "<C-w>w", opts)
+-- Increment/decrement
+keymap.set("n", "+", "<C-a>")
+keymap.set("n", "-", "<C-x>")
 
--- Split window
-map("n", "ss", "<cmd>split<cr>", opts)
-map("n", "sv", "<cmd>vsplit<cr>", opts)
-
--- Move between windows
-map("n", "sh", "<C-w>h", opts)
-map("n", "sk", "<C-w>k", opts)
-map("n", "sj", "<C-w>j", opts)
-map("n", "sl", "<C-w>l", opts)
-
--- Resize windows
-map("n", "<C-Left>", "<C-w>>", opts)
-map("n", "<C-Right>", "<C-w><", opts)
-map("n", "<C-Up>", "<C-w>+", opts)
-map("n", "<C-Down>", "<C-w>-", opts)
-
-map("n", "cl", ":bd<CR>", { noremap = true, silent = true })
-
--- LSP
-map("n", "<leader>cL", "<cmd>LspRestart<cr>", { desc = "Restart LSP" })
-
-map({ "n", "x" }, "<C-Space>", function()
-  require("snacks.scope").textobject({ linewise = false, notify = false })
+keymap.set({ "n", "x" }, "<C-Space>", function()
+	require("snacks.scope").textobject({ linewise = false, notify = false })
 end, { desc = "Select current scope" })
 
--- Telescope pickers
-local function pick(builtin, picker_opts)
-  require("lazy").load({ plugins = { "telescope.nvim" } })
-  require("telescope.builtin")[builtin](picker_opts)
-end
+-- Delete a word backwards
+keymap.set("n", "dw", 'vb"_d')
 
-map("n", "<C-j>", function()
-  vim.diagnostic.goto_next({
-    severity = vim.diagnostic.severity.ERROR,
-  })
-end, opts)
+-- Select all
+keymap.set("n", "<C-a>", "gg<S-v>G")
 
-map("n", "<C-k>", function()
-  vim.diagnostic.goto_prev({
-    severity = vim.diagnostic.severity.ERROR,
-  })
-end, opts)
+-- Disable continuations
+keymap.set("n", "<Leader>o", "o<Esc>^Da", opts)
+keymap.set("n", "<Leader>O", "O<Esc>^Da", opts)
 
-map("n", "ff", function()
-  pick("find_files")
-end, { desc = "Find files by name" })
+-- New tab
+keymap.set("n", "te", ":tabedit<CR>")
+keymap.set("n", "<tab>", ":tabnext<CR>", opts)
+keymap.set("n", "<s-tab>", ":tabprev<CR>", opts)
+-- Split window
+keymap.set("n", "ss", ":split<Return>", opts)
+keymap.set("n", "sv", ":vsplit<Return>", opts)
+-- Move window
+keymap.set("n", "sh", "<C-w>h")
+keymap.set("n", "sk", "<C-w>k")
+keymap.set("n", "sj", "<C-w>j")
+keymap.set("n", "sl", "<C-w>l")
 
-map("n", "fs", function()
-  pick("live_grep")
-end, { desc = "Live grep" })
+-- Cycle windows
+keymap.set("n", "<Space>", "<C-w>w", opts)
 
-map("n", "fb", function()
-  pick("oldfiles")
-end, { desc = "Recently opened files" })
+-- Resize windows
+keymap.set("n", "<C-Left>", "<C-w>>", opts)
+keymap.set("n", "<C-Right>", "<C-w><", opts)
+keymap.set("n", "<C-Up>", "<C-w>+", opts)
+keymap.set("n", "<C-Down>", "<C-w>-", opts)
 
-map("n", "<C-i>", function()
-  local clients = vim.lsp.get_clients({ bufnr = 0, method = "textDocument/implementation" })
-  if #clients == 0 then
-    vim.notify("No LSP implementation support in this buffer", vim.log.levels.WARN)
-    return
-  end
-  pick("lsp_implementations", { reuse_win = true })
-end, { desc = "Goto Implementation" })
+-- Close tab (or the last buffer when only one tab is left)
+keymap.set("n", "cl", function()
+	require("utils.tabs").close()
+end, { desc = "Close tab" })
 
-map("n", "<C-n>", function()
-  local clients = vim.lsp.get_clients({ bufnr = 0, method = "textDocument/definition" })
-  if #clients == 0 then
-    vim.cmd("normal! j")
-    return
-  end
-  pick("lsp_definitions", { reuse_win = true })
-end, { desc = "Goto Definition" })
+-- Toggle inlay hints
+keymap.set("n", "<leader>i", function()
+	-- require("lsp").toggleInlayHints()
+end)
 
-map("n", "<C-m>", function()
-  local clients = vim.lsp.get_clients({ bufnr = 0, method = "textDocument/references" })
-  if #clients == 0 then
-    vim.cmd("normal! +")
-    return
-  end
+-- Yank current file path
+keymap.set("n", "<leader>yf", function()
+	require("utils.editor").yank_relative_path_with_line()
+end, { desc = "Yank relative path with line number" })
 
-  local encoding = clients[1].offset_encoding
+keymap.set("n", "<leader>yp", function()
+	require("utils.editor").yank_absolute_path_with_line()
+end, { desc = "Yank absolute path with line number" })
 
-  local function show_list(items)
-    require("lazy").load({ plugins = { "telescope.nvim" } })
+keymap.set("v", "<leader>cc", ":<C-u>lua require('utils.editor').copy_as_codeblock()<CR>")
 
-    local pickers = require("telescope.pickers")
-    local finders = require("telescope.finders")
-    local conf = require("telescope.config").values
-    local make_entry = require("telescope.make_entry")
+keymap.set("n", "<leader>j", function()
+	require("utils.editor").open_package_json()
+end, { desc = "Open package.json in floating window" })
 
-    pickers.new({}, {
-      prompt_title = "LSP References",
-      finder = finders.new_table({
-        results = items,
-        entry_maker = make_entry.gen_from_quickfix({}),
-      }),
-      previewer = conf.qflist_previewer({}),
-      sorter = conf.generic_sorter({}),
-      push_cursor_on_edit = true,
-      push_tagstack_on_edit = true,
-    }):find()
-  end
-
-  vim.lsp.buf.references({ includeDeclaration = false }, {
-    on_list = function(list)
-      local items = list.items
-      if #items == 1 then
-        vim.lsp.util.show_document(items[1].user_data, encoding, { reuse_win = true })
-        vim.cmd("normal! zz")
-      else
-        show_list(items)
-      end
-    end,
-  })
-end, { desc = "Find references" })
-
--- Lazygit
-map("n", "gl", function()
-  require("snacks").lazygit()
-end, { desc = "Open Lazygit" })
-
-map({ "n", "v" }, "<C-M-l>", function()
-  require("conform").format({
-    async = true,
-    lsp_format = "fallback",
-  })
-end, {
-  noremap = true,
-  silent = true,
-  desc = "Format manually",
-})
-
+keymap.set("n", "<leader>bd", function()
+	require("utils.tabs").close_others()
+end, { desc = "Close other tabs" })

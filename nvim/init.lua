@@ -1,5 +1,16 @@
 if vim.loader then
-  vim.loader.enable()
+	vim.loader.enable()
 end
 
-require("config.lazy")
+-- _G.dd = function(...)
+--     require("util.debug").dump(...)
+-- end
+-- vim.print = _G.dd
+
+_G.Alirg = require("utils")
+require("config.options")
+require("config.keymaps")
+require("config.autocmds")
+require("config.commands")
+require("config.workarounds")
+require("plugins")
